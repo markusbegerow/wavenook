@@ -11,6 +11,14 @@ WaveNook is a free, open-source browser extension that brings SoundCloud playbac
 
 Keep listening to your favorite tracks, artists and playlists without switching between browser tabs.
 
+Keep listening to your favorite tracks, artists and playlists without switching between browser tabs.
+
+<p align="center">
+  <img alt="WaveNook browser extension with SoundCloud music player and playlist management"
+       src="https://github.com/user-attachments/assets/07f22239-d329-468f-a98d-e7d9e80aafa0" />
+</p>
+
+
 ## Features
 
 - Compact music player in the browser toolbar
