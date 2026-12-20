@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WaveNook</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="common.js" defer></script>
+  <script src="i18n.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icons/48.png" alt="">
+      <div><h1>WaveNook</h1><span data-i18n="contentTypes"></span></div>
+    </div>
+    <div class="header-actions">
+    <button id="expand" class="expand-button" data-i18n-title="fullView" data-i18n-aria-label="fullView"><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#external"></use></svg><span data-i18n="fullView"></span></button>
+    <button id="info" class="icon" data-i18n-title="about" data-i18n-aria-label="information"><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#info"></use></svg></button>
+    </div>
+  </header>
+  <main>
+    <section class="now">
+      <div class="eyebrow"><span id="dot"></span><span id="status" role="status" data-i18n="status_idle"></span></div>
+      <h2 id="title" data-i18n="yourMusic"></h2>
+      <p id="artist" data-i18n="addSource"></p>
+      <div class="progress">
+        <input type="range" id="seek" min="0" max="1000" value="0" data-i18n-aria-label="position">
+        <div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+      </div>
+      <div class="transport">
+        <button id="shuffle" class="icon mode" data-i18n-title="shuffle" data-i18n-aria-label="shuffle" aria-pressed="false"><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#shuffle"></use></svg></button>
+        <button id="prev" class="icon" data-i18n-title="previous" data-i18n-aria-label="previous"><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#previous"></use></svg></button>
+        <button id="play" class="play" data-i18n-title="play" data-i18n-aria-label="play"><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#play"></use></svg></button>
+        <button id="next" class="icon" data-i18n-title="next" data-i18n-aria-label="next"><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#next"></use></svg></button>
+        <button id="repeat" class="icon mode" data-i18n-title="repeat" data-i18n-aria-label="repeat" aria-pressed="false"><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#repeat"></use></svg></button>
+      </div>
+      <div class="volume">
+        <svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#volume"></use></svg>
+        <input id="volume" type="range" min="0" max="100" value="75" data-i18n-aria-label="volume">
+        <output id="volumeLabel">75%</output>
+      </div>
+      <div class="aux">
+        <button id="restart" class="subtle"><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#restart"></use></svg><span data-i18n="newestFirst"></span></button>
+        <button id="resume" class="subtle" data-i18n="resume"></button>
+        <button id="visible" class="subtle"><span data-i18n="openPlayer"></span><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#external"></use></svg></button>
+        <button id="stop" class="subtle"><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#stop"></use></svg><span data-i18n="stop"></span></button>
+        <a id="source" target="_blank" rel="noopener noreferrer" hidden>SoundCloud <svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#external"></use></svg></a>
+      </div>
+      <p id="warning" class="muted" hidden></p>
+      <details id="queuePanel" hidden><summary id="queueLabel" data-i18n="queue"></summary><div id="tracks"></div></details>
+    </section>
+    <section class="library">
+      <div class="sectionhead"><h2 data-i18n="library"></h2><span id="count" class="count">0</span></div>
+      <div id="items"></div>
+      <form id="addForm">
+        <label for="url" data-i18n="soundCloudLink"></label>
+        <input id="url" type="text" placeholder="https://soundcloud.com/markusbegerow" required autocomplete="off" spellcheck="false">
+        <label for="name" data-i18n="optionalName"></label>
+        <div class="addrow">
+          <input id="name" maxlength="100" data-i18n-placeholder="namePlaceholder" autocomplete="off">
+          <button type="submit" class="add"><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#add"></use></svg><span data-i18n="save"></span></button>
+        </div>
+      </form>
+      <button id="backup" class="backup-link"><svg class="glyph" aria-hidden="true"><use href="icons/popup.svg#backup"></use></svg><span data-i18n="backupTitle"></span><svg class="glyph" aria-hidden="true"><use href="icons/popup.svg#external"></use></svg></button>
+      <p id="message" role="status" hidden></p>
+    </section>
+  </main>
+  <footer><span>v0.0.1 · <span data-i18n="localStorage"></span></span><a class="copyright" href="https://www.linkedin.com/in/markusbegerow/" target="_blank" rel="noopener noreferrer" title="LinkedIn">© 2026 Markus Begerow</a><span data-i18n="poweredBy"></span></footer>
+  <dialog id="about" aria-labelledby="aboutTitle">
+    <div class="dialoghead">
+      <h2 id="aboutTitle" data-i18n="about"></h2>
+      <button id="closeInfo" class="icon" data-i18n-aria-label="close"><svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#close"></use></svg></button>
+    </div>
+    <p><span data-i18n="version"></span> 0.0.1</p>
+    <p class="author"><span data-i18n="author"></span><br><strong><a href="https://www.linkedin.com/in/markusbegerow/" target="_blank" rel="noopener noreferrer" title="LinkedIn">Markus Begerow</a></strong><br><span>© 2026 Markus Begerow</span></p>
+    <p><a class="website" href="https://www.markus-begerow.de/" target="_blank" rel="noopener noreferrer">markus-begerow.de <svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#external"></use></svg></a></p>
+    <div class="support-panel">
+      <h3 data-i18n="githubSupport"></h3>
+      <a href="https://github.com/markusbegerow/wavenook" target="_blank" rel="noopener noreferrer">GitHub <svg class="glyph" aria-hidden="true"><use href="icons/popup.svg#external"></use></svg></a>
+      <a href="https://github.com/markusbegerow/wavenook/issues" target="_blank" rel="noopener noreferrer"><span data-i18n="reportIssue"></span><svg class="glyph" aria-hidden="true"><use href="icons/popup.svg#external"></use></svg></a>
+      <a href="https://github.com/markusbegerow/wavenook/releases" target="_blank" rel="noopener noreferrer"><span data-i18n="releases"></span><svg class="glyph" aria-hidden="true"><use href="icons/popup.svg#external"></use></svg></a>
+    </div>
+    <a class="donation" href="https://paypal.me/MarkusBegerow" target="_blank" rel="noopener noreferrer">
+      <svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#coffee"></use></svg>
+      <span class="donation-text"><strong data-i18n="donate"></strong><small>paypal.me/MarkusBegerow</small></span>
+      <svg class="glyph" aria-hidden="true" focusable="false"><use href="icons/popup.svg#external"></use></svg>
+    </a>
+    <hr>
+    <p class="muted"><span data-i18n="privacy"></span> <a href="https://soundcloud.com/pages/privacy" target="_blank" rel="noopener noreferrer" data-i18n="privacyLink"></a>.</p>
+  </dialog>
+</body>
+</html>
