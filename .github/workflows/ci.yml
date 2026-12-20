@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Validate WaveNook
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Check JavaScript syntax
+        run: |
+          find extension -type f -name '*.js' -print0 |
+            xargs -0 -r -n 1 node --check
+
+      - name: Validate manifest
+        run: |
+          node -e "const m = require('./extension/manifest.json'); if (m.manifest_version !== 3 || !m.version || m.name !== 'WaveNook') process.exit(1); console.log('Manifest valid:', m.name, m.version);"
+
+      - name: Run automated tests
+        run: node --test tests/*.test.cjs
+
+      - name: Verify project documentation
+        run: |
+          for file in LICENSE README.md README.txt THIRD_PARTY_NOTICES.md PRIVACY.md CHANGELOG.md CONTRIBUTING.md; do
+            test -s "$file" || {
+              echo "Missing or empty file: $file"
+              exit 1
+            }
+          done
+
+      - name: Verify MIT license
+        run: |
+          grep -Fx "MIT License" LICENSE
+          grep -Fx "Copyright (c) 2026 Markus Begerow" LICENSE
