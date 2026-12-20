@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Package WaveNook
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Read version
+        id: version
+        run: |
+          version="$(node -p "require('./extension/manifest.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+              echo "Git tag does not match manifest version."
+              exit 1
+            fi
+          fi
+
+      - name: Check JavaScript syntax
+        run: |
+          find extension -type f -name '*.js' -print0 |
+            xargs -0 -r -n 1 node --check
+
+      - name: Run automated tests
+        run: node --test tests/*.test.cjs
+
+      - name: Verify license documentation
+        run: |
+          test -s LICENSE
+          test -s THIRD_PARTY_NOTICES.md
+          test -s PRIVACY.md
+
+      - name: Prepare extension package
+        run: |
+          mkdir -p dist/package
+          cp -R extension/. dist/package/
+          cp LICENSE dist/package/
+          cp THIRD_PARTY_NOTICES.md dist/package/
+          cp PRIVACY.md dist/package/
+
+      - name: Create ZIP archive
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cd dist/package
+          zip -qr "../WaveNook-$VERSION.zip" .
+          cd ..
+
+          unzip -t "WaveNook-$VERSION.zip"
+          unzip -Z1 "WaveNook-$VERSION.zip" | grep -Fx "manifest.json"
+          unzip -Z1 "WaveNook-$VERSION.zip" | grep -Fx "LICENSE"
+
+          sha256sum "WaveNook-$VERSION.zip" > SHA256SUMS.txt
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: WaveNook-${{ steps.version.outputs.version }}
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create draft GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "WaveNook v$VERSION" \
+            --generate-notes \
+            --draft \
+            "dist/WaveNook-$VERSION.zip" \
+            dist/SHA256SUMS.txt
