@@ -5,7 +5,7 @@ All notable changes to WaveNook will be documented in this file.
 The format is based on Keep a Changelog, and this project
 adheres to Semantic Versioning.
 
-## [0.0.1] - Unreleased
+## [0.0.1] - 2026-12-20
 
 ### Added
 
